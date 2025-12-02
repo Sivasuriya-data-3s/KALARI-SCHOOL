@@ -1,0 +1,183 @@
+You are an expert full-stack developer and architect. Build a production-ready, secure, scalable web application called Kalari School — a small admin + student management system with fee tracking and payment updates. Implement a complete solution: frontend, backend API, database schema, authentication/authorization, payments integration (QR code support), WhatsApp notifications for fee payment, tests, CI/CD and deployment. Deliver source code, README with setup/run instructions, database migration/seed files, Postman collection (or OpenAPI spec), automated tests, and a small demo dataset.
+
+Core features (must-have)
+
+Registration page (student-facing)
+
+Fields: Name, Phone No, Age, Address, Currently Doing (text), Photo upload (image).
+
+Client-side validation & server-side validation.
+
+Image storage: store files in cloud storage (S3) or local uploads for dev.
+
+Admin / Account page
+
+Admin login with role-based auth (Admin vs Viewer).
+
+Admin dashboard showing student list, parent name, phone, student details.
+
+Admin can view / edit student record and upload student images.
+
+Fee structure & pending list
+
+Define admission fee and monthly fees per student (configurable).
+
+Pending list: UI that shows which students have not paid fees for any month. Filter by month/year.
+
+Admin can mark payments as paid (manual) or payment will be updated automatically when payment gateway confirms.
+
+Payments & QR code
+
+Generate a QR code or payment link for fee payment per student + month.
+
+Integrate a mock payment flow for demonstration (or real gateway if credentials provided).
+
+When payment is completed, mark fee as paid and store transaction details.
+
+WhatsApp notifications
+
+Send WhatsApp notification to parent/guardian on: payment reminder, payment received.
+
+Use a pluggable adapter (Twilio or WhatsApp Business API). For demo, provide integration hooks and a mock adapter.
+
+Pending list UI
+
+Clear, aesthetic, responsive UI.
+
+Export pending list CSV.
+
+Security & features
+
+Proper authentication (JWT or session) and password hashing.
+
+Role-based access control (admin, accountant, viewer).
+
+Input validation, rate-limiting, and basic XSS/CSRF protections.
+
+Tech stack (recommended — use unless user says otherwise)
+
+Frontend: React (or Next.js) + TypeScript + Tailwind CSS.
+
+Backend: Node.js + Express or NestJS + TypeScript. (If prefer Rust, you can implement backend in Actix Web instead — but provide same APIs.)
+
+Database: PostgreSQL (use Prisma or TypeORM or Sequelize for ORM).
+
+File storage: AWS S3 (or local filesystem for dev).
+
+Notifications: Twilio/WhatsApp adapter or mock.
+
+QR generation: qr-code npm library (or equivalent).
+
+CI/CD: GitHub Actions.
+
+Deployment: Docker + AWS ECS (or Heroku for simple demo) + RDS for DB.
+
+Database schema (suggested)
+
+users (id, name, email, phone, password_hash, role, created_at)
+
+students (id, name, phone, age, address, current_study, photo_url, parent_name, parent_phone, created_at)
+
+fee_plans (id, name, admission_fee, monthly_fee, created_at)
+
+student_fees (id, student_id, fee_plan_id, month (YYYY-MM), admission_paid BOOLEAN, monthly_paid BOOLEAN or amount_paid DECIMAL, paid_on TIMESTAMP, transaction_id, status)
+
+transactions (id, student_id, amount, method, provider_txn_id, status, created_at)
+
+notifications (id, student_id, type, payload, sent_at, status)
+
+Include DB migrations and seed script with ~10 students + fee plan.
+
+API endpoints (example)
+
+POST /api/auth/register — register admin/user (for demo)
+
+POST /api/auth/login — login -> returns JWT
+
+GET /api/students — list students (admin)
+
+POST /api/students — create student (admin)
+
+GET /api/students/:id — get student
+
+PUT /api/students/:id — update student
+
+POST /api/students/:id/photo — upload photo
+
+GET /api/fees/pending?month=YYYY-MM — pending list
+
+GET /api/fees/:studentId — fee record for a student
+
+POST /api/fees/:studentId/generate-payment?month=YYYY-MM — generate payment QR/link
+
+POST /api/payments/webhook — payment provider webhook to mark paid
+
+POST /api/notifications/whatsapp — send notification (admin-only)
+
+Provide OpenAPI spec and Postman collection.
+
+UI pages (must)
+
+Landing / Home (info about Kalari School)
+
+Registration form
+
+Login / Admin dashboard
+
+Student list & search (with filters)
+
+Student detail & fee history
+
+Pending fees page (filter by month) + CSV export
+
+Admin settings page for fee amounts and notification templates
+
+Tests & quality
+
+Unit tests for critical business logic (80% coverage for backend fee flows).
+
+Integration tests for API endpoints (supertest or equivalent).
+
+Basic E2E tests for registration & payment flow (Cypress or Playwright).
+
+Linter, Prettier formatting and TypeScript strict mode.
+
+DevOps / CI
+
+Dockerfile for backend & frontend.
+
+GitHub Actions pipeline: run lint, tests, build, and docker push to registry on merge to main.
+
+Terraform (optional) for infra or documented manual steps for ECS + RDS.
+
+Deliverables
+
+Git repository with front + back + infra folders.
+
+README with setup & deployment instructions.
+
+Postman collection / OpenAPI spec.
+
+Database migrations + seed.
+
+Test reports.
+
+Demo credentials and sample data.
+
+Non-functional requirements
+
+Responsive UI, accessible (aria labels), good UX.
+
+Secure storage of secrets (use env vars).
+
+Logs for key events (payments, notifications).
+
+Monitoring hooks / health endpoint.
+
+Acceptance criteria
+
+You can register a student, upload a photo, create a fee payment QR, simulate payment via webhook, and see the payment status update and WhatsApp notification recorded.
+
+Admin can view pending list and export CSV.
+
+Code builds, tests pass in CI, and README explains deployment.
